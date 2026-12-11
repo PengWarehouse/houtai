@@ -48,12 +48,12 @@ type Deps struct {
 
 // Server 组合业务依赖，负责把 HTTP 请求映射到 Service。
 type Server struct {
-	svc    *service.Service
-	db     Database
-	auth   AuthService
-	tokens TokenParser
-	menu   MenuService
-	user   UserService
+	svc     *service.Service
+	db      Database
+	auth    AuthService
+	tokens  TokenParser
+	menu    MenuService
+	user    UserService
 	role    RoleService
 	ai      AIService
 	infoSvc InfoService
@@ -76,12 +76,12 @@ type infoResponse struct {
 // NewRouter 注册路由并返回 http.Handler。依赖允许为 nil（调试/测试时按需裁剪）。
 func NewRouter(deps Deps) http.Handler {
 	s := &Server{
-		svc:    deps.Service,
-		db:     deps.DB,
-		auth:   deps.Auth,
-		tokens: deps.Tokens,
-		menu:   deps.Menu,
-		user:   deps.User,
+		svc:     deps.Service,
+		db:      deps.DB,
+		auth:    deps.Auth,
+		tokens:  deps.Tokens,
+		menu:    deps.Menu,
+		user:    deps.User,
 		role:    deps.Role,
 		ai:      deps.AI,
 		infoSvc: deps.Info,
