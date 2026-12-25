@@ -102,12 +102,12 @@ export function setRoleMenus(id, menuIds) {
 
 /** AI 问询：POST /api/ai/chat { messages: [{ role, content }] } -> { content } */
 export function chatAI(messages) {
-  return request.post('/ai/chat', { messages })
+  return request.post('/ai/chat', { messages }, { timeout: 90000 })
 }
 
 /** AI 资讯提取：POST /api/ai/extract { kind, question } -> { items: [{ title, url, source, published_at }] } */
 export function extractAI(kind, question) {
-  return request.post('/ai/extract', { kind, question })
+  return request.post('/ai/extract', { kind, question }, { timeout: 90000 })
 }
 
 /** 资讯列表：GET /api/info/items?kind=&keyword=（需 token） */
@@ -118,4 +118,40 @@ export function listInfoItems(params) {
 /** 勾选入库：POST /api/info/items { kind, items } -> { inserted, skipped, failures } */
 export function saveInfoItems(data) {
   return request.post('/info/items', data)
+}
+
+/** 首页装修配置：GET /api/home/decoration?version=draft|published */
+export function getHomeDecoration(version = 'draft') {
+  return request.get('/home/decoration', { params: { version } })
+}
+
+/** 保存首页装修草稿：PUT /api/home/decoration */
+export function saveHomeDecoration(data) {
+  return request.put('/home/decoration', data)
+}
+
+/** 发布首页装修：POST /api/home/decoration/publish */
+export function publishHomeDecoration() {
+  return request.post('/home/decoration/publish')
+}
+
+/** 上传图片：POST /api/upload/image -> { url, name } */
+export function uploadImage(file) {
+  const form = new FormData()
+  form.append('file', file)
+  // 默认 15s 超时对大图偏紧，放宽到 60s（上限由后端 UPLOAD_MAX_IMAGE_MB 控制）
+  return request.post('/upload/image', form, { timeout: 60000 })
+}
+
+/** 上传视频：POST /api/upload/video -> { url, name } */
+export function uploadVideo(file) {
+  const form = new FormData()
+  form.append('file', file)
+  // 视频可达 100MB，不设前端超时（0=不限制），由后端 UPLOAD_MAX_VIDEO_MB 兜底
+  return request.post('/upload/video', form, { timeout: 0 })
+}
+
+/** 素材库（已上传的文件）：GET /api/upload/files -> { items } */
+export function listUploadFiles() {
+  return request.get('/upload/files')
 }

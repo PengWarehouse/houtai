@@ -14,15 +14,13 @@ const corsHeaders = "Authorization, Content-Type, X-Requested-With"
 const corsMethods = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
 
 // cors 返回一个 CORS 中间件。
-// 单 → 回显该 Origin（而不是 *），并补齐 CORS 响应头
-//   - 预检请求（OPTIO
-//
 // allowedOrigins 为允许的来源列表，支持精确匹配（如 http://localhost:5173）
 // 与通配符 "*"。列表为空表示完全关闭跨域（同源部署时不需要）。
 //
 // 处理逻辑：
 //   - 请求没带 Origin（同源请求、curl、服务端调用）→ 直接放行，不加任何头
-//   - Origin 命中白名NS + Access-Control-Request-Method）→ 直接返回 204，不进业务路由
+//   - Origin 命中白名单 → 回显该 Origin（而不是 *），并补齐 CORS 响应头；
+//     若是预检请求（OPTIONS + Access-Control-Request-Method）→ 直接返回 204，不进业务路由
 //   - Origin 不在白名单 → 预检返回 403，普通请求放行但不加头（浏览器会自己拦下）
 func cors(allowedOrigins []string) func(http.Handler) http.Handler {
 	allowAll := false

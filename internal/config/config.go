@@ -21,7 +21,16 @@ type Config struct {
 	DB               DBConfig      // 数据库配置
 	Auth             AuthConfig    // 认证配置
 	AI               AIConfig      // AI（DeepSeek）配置
+	Upload           UploadConfig  // 文件上传配置
 	CORSAllowOrigins []string      // 允许跨域的前端来源，空表示不启用
+}
+
+// UploadConfig 是装修页图片/视频上传的配置。
+type UploadConfig struct {
+	Dir          string // 文件保存目录，相对路径基于进程工作目录
+	PublicPrefix string // 对外访问前缀，如 /api/uploads
+	MaxImageMB   int    // 单张图片大小上限（MB）
+	MaxVideoMB   int    // 单个视频大小上限（MB）
 }
 
 // AIConfig 是 DeepSeek 兼容接口的配置。
@@ -88,6 +97,12 @@ func Load() *Config {
 			BaseURL: getEnv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
 			Model:   getEnv("DEEPSEEK_MODEL", "deepseek-chat"),
 			Timeout: time.Duration(getEnvInt("DEEPSEEK_TIMEOUT_SEC", 60)) * time.Second,
+		},
+		Upload: UploadConfig{
+			Dir:          getEnv("UPLOAD_DIR", "uploads"),
+			PublicPrefix: getEnv("UPLOAD_PUBLIC_PREFIX", "/api/uploads"),
+			MaxImageMB:   getEnvInt("UPLOAD_MAX_IMAGE_MB", 10),
+			MaxVideoMB:   getEnvInt("UPLOAD_MAX_VIDEO_MB", 100),
 		},
 		// 默认放行本机 Vite 开发服务器；生产环境改成真实前端域名，或用 * 放开
 		CORSAllowOrigins: getEnvList("CORS_ALLOW_ORIGINS", []string{

@@ -36,3 +36,7 @@ INSERT IGNORE INTO roles (id, code, name, description, sort, status) VALUES
 INSERT IGNORE INTO role_menus (role_id, menu_id) VALUES
   (2, 1), (2, 2), (2, 4),
   (3, 1);
+
+-- 管理员默认可用小程序内容（超管本身全权限，无需写关联）
+INSERT IGNORE INTO role_menus (role_id, menu_id) VALUES
+  (2, 12), (2, 13);

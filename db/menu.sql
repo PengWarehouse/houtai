@@ -36,3 +36,14 @@ UPDATE menus SET icon = 'NewsPaper' WHERE id = 9;
 INSERT IGNORE INTO menus (id, parent_id, title, path, icon, component, sort, status) VALUES
   (9, 0, '资讯', '/info', 'NewsPaper', '', 50, 1),
   (10, 9, '资讯列表', '/info/list', 'List', 'info/list/index', 10, 1);
+
+-- 小程序内容：首页装修（id 12/13，避开已用过的 1~11）
+UPDATE menus SET title = '小程序内容', path = '/uniadmin', icon = 'MagicStick',
+                 component = '', sort = 40, status = 1
+ WHERE id = 12;
+UPDATE menus SET title = '首页装修', path = '/uniadmin/home', icon = 'Picture',
+                 component = 'uniadmin/home/index', sort = 10, status = 1
+ WHERE id = 13;
+INSERT IGNORE INTO menus (id, parent_id, title, path, icon, component, sort, status) VALUES
+  (12, 0, '小程序内容', '/uniadmin', 'MagicStick', '', 40, 1),
+  (13, 12, '首页装修', '/uniadmin/home', 'Picture', 'uniadmin/home/index', 10, 1);

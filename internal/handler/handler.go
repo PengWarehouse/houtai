@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime"
+	"strings"
 	"time"
 
 	"goProject/internal/auth"
@@ -42,6 +43,9 @@ type Deps struct {
 	Role    RoleService
 	AI      AIService
 	Info    InfoService
+	Shop    ShopService
+	Home    HomeService
+	Upload  UploadService
 	// AllowedOrigins 是允许跨域访问的前端来源，为空表示不启用 CORS。
 	AllowedOrigins []string
 }
@@ -57,6 +61,9 @@ type Server struct {
 	role    RoleService
 	ai      AIService
 	infoSvc InfoService
+	shop    ShopService
+	home    HomeService
+	upload  UploadService
 }
 
 // dbStatus 是对外暴露的数据库状态。
@@ -85,6 +92,9 @@ func NewRouter(deps Deps) http.Handler {
 		role:    deps.Role,
 		ai:      deps.AI,
 		infoSvc: deps.Info,
+		shop:    deps.Shop,
+		home:    deps.Home,
+		upload:  deps.Upload,
 	}
 
 	mux := http.NewServeMux()
@@ -125,6 +135,32 @@ func NewRouter(deps Deps) http.Handler {
 	// 资讯条目：查询与勾选入库均需登录
 	mux.HandleFunc("GET /api/info/items", s.requireAuth(s.listInfoItems))
 	mux.HandleFunc("POST /api/info/items", s.requireAuth(s.saveInfoItems))
+
+	// 门店信息：增删改均需登录
+	mux.HandleFunc("POST /api/shops", s.requireAuth(s.createShop))
+	mux.HandleFunc("POST /api/updateShop", s.requireAuth(s.updateShop))
+	mux.HandleFunc("POST /api/deleteShop", s.requireAuth(s.deleteShop))
+
+	// 首页装修：读取/保存草稿/发布均需登录（发布不加角色限制，按业务约定按需收紧）
+	mux.HandleFunc("GET /api/home/decoration", s.requireAuth(s.getHome))
+	mux.HandleFunc("PUT /api/home/decoration", s.requireAuth(s.saveHome))
+	mux.HandleFunc("POST /api/home/decoration/publish", s.requireAuth(s.publishHome))
+
+	// 文件上传与素材库：编辑装修内容时用到，需登录
+	mux.HandleFunc("POST /api/upload/image", s.requireAuth(s.uploadImage))
+	mux.HandleFunc("POST /api/upload/video", s.requireAuth(s.uploadVideo))
+	mux.HandleFunc("GET /api/upload/files", s.requireAuth(s.listUploads))
+
+	// 上传后的文件本身公开可读，小程序端无需 token 也能加载图片
+	// 静态路由跟随 UPLOAD_PUBLIC_PREFIX，避免改配置后返回的 URL 404
+	if deps.Upload != nil {
+		prefix := strings.TrimRight(deps.Upload.PublicPrefix(), "/")
+		if prefix == "" || !strings.HasPrefix(prefix, "/") {
+			prefix = "/api/uploads"
+		}
+		pattern := prefix + "/"
+		mux.Handle("GET "+pattern, http.StripPrefix(pattern, http.FileServer(http.Dir(deps.Upload.Dir()))))
+	}
 
 	// 顺序：日志 → CORS → 路由，预检请求也能被记录
 	return logRequests(cors(deps.AllowedOrigins)(mux))

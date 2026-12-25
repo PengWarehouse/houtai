@@ -70,6 +70,19 @@ func main() {
 	infoRepo := repository.NewInfoRepository(store)
 	infoSvc := service.NewInfoCatalog(infoRepo)
 
+	shopRepo := repository.NewShopRepository(store)
+	shopSvc := service.NewShop(shopRepo)
+
+	homeRepo := repository.NewHomeRepository(store)
+	homeSvc := service.NewHome(homeRepo)
+
+	// 上传目录按配置创建，文件通过 /api/uploads/ 对外提供
+	uploader := service.NewUpload(cfg.Upload.Dir, cfg.Upload.PublicPrefix, cfg.Upload.MaxImageMB, cfg.Upload.MaxVideoMB)
+	if err := os.MkdirAll(uploader.Dir(), 0o755); err != nil {
+		slog.Error("create upload dir failed", "dir", uploader.Dir(), "err", err)
+		os.Exit(1)
+	}
+
 	svc := service.New(cfg)
 	srv := &http.Server{
 		Addr: cfg.Addr(),
@@ -83,6 +96,9 @@ func main() {
 			Role:           roleSvc,
 			AI:             aiSvc,
 			Info:           infoSvc,
+			Shop:           shopSvc,
+			Home:           homeSvc,
+			Upload:         uploader,
 			AllowedOrigins: cfg.CORSAllowOrigins,
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
